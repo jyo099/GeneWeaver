@@ -1,22 +1,24 @@
 """Alignment job status and results retrieval endpoint."""
 
-import logging
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import (
+    DatabaseOperationError,
+    JobNotFoundError,
+)
 from app.models.alignment import AlignmentJob, AlignmentResult
 from app.models.database import get_db
+from app.schemas.errors import ErrorResponse
 from app.schemas.results import (
     AlignmentJobResponse,
     AlignmentResultResponse,
 )
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -26,22 +28,18 @@ MAX_RETURNED_RESULTS = 1000
 @router.get(
     "/results/{job_id}",
     response_model=AlignmentJobResponse,
-    status_code=status.HTTP_200_OK,
     summary="Retrieve alignment job status and results",
-    description=(
-        "Returns the current alignment job status, progress, "
-        "execution metadata, and stored genomic results."
-    ),
     responses={
-        404: {"description": "Alignment job not found"},
-        500: {"description": "Database retrieval failure"},
+        404: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+        500: {"model": ErrorResponse},
     },
 )
 async def get_alignment_results(
     job_id: UUID,
     session: Annotated[AsyncSession, Depends(get_db)],
 ) -> AlignmentJobResponse:
-    """Retrieve a persisted alignment job and its results."""
+    """Retrieve a persisted job and finalized results."""
 
     try:
         job = await session.get(
@@ -50,15 +48,11 @@ async def get_alignment_results(
         )
 
         if job is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Alignment job not found.",
-            )
+            raise JobNotFoundError()
 
         total_results = 0
         stored_results = []
 
-        # Only expose finalized scientific results.
         if job.status == "completed":
             count_statement = (
                 select(func.count())
@@ -117,12 +111,4 @@ async def get_alignment_results(
         )
 
     except SQLAlchemyError as exc:
-        logger.exception(
-            "Unable to retrieve alignment job %s",
-            job_id,
-        )
-
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unable to retrieve alignment results.",
-        ) from exc
+        raise DatabaseOperationError() from exc

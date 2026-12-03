@@ -279,7 +279,11 @@ async def test_unknown_job_returns_404(api_environment):
 
     assert response.status_code == 404
 
-    assert response.json()["detail"] == ("Alignment job not found.")
+    body = response.json()
+
+    assert body["error"]["code"] == "JOB_NOT_FOUND"
+
+    assert body["error"]["message"] == ("Alignment job not found.")
 
 
 @pytest.mark.asyncio

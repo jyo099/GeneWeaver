@@ -160,15 +160,24 @@ def test_submit_alignment_rejects_invalid_sequences(
 def test_submit_alignment_rejects_oversized_sequence(
     test_client: TestClient,
 ) -> None:
-    """Sequences exceeding configured limits should be rejected."""
+    """Sequences exceeding storage limits are rejected."""
 
     payload = valid_payload()
-    payload["guide_sequence"] = "A" * 1001
 
-    response = test_client.post("/api/v1/align", json=payload)
+    payload["guide_sequence"] = "A" * 257
+
+    response = test_client.post(
+        "/api/v1/align",
+        json=payload,
+    )
 
     assert response.status_code == 422
-    assert "maximum allowed length" in response.json()["detail"]
+
+    body = response.json()
+
+    assert body["error"]["code"] == "VALIDATION_ERROR"
+
+    assert body["error"]["details"]["issues"]
 
 
 def test_submit_alignment_rejects_missing_required_fields(
@@ -210,7 +219,11 @@ def test_dispatch_failure_marks_job_failed(
 
     assert response.status_code == 503
 
-    body = response.json()["detail"]
+    body = response.json()
 
-    assert body["status"] == "failed"
-    assert UUID(body["job_id"])
+    assert body["error"]["code"] == "SERVICE_UNAVAILABLE"
+
+    details = body["error"]["details"]
+
+    assert details["status"] == "failed"
+    assert UUID(details["job_id"])

@@ -3,16 +3,23 @@
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
+from app.core.exceptions import (
+    DatabaseOperationError,
+    GeneWeaverError,
+    ServiceUnavailableError,
+)
 from app.models.alignment import AlignmentJob
 from app.models.database import get_db
 from app.schemas.alignment import (
     AlignmentSubmissionRequest,
     AlignmentSubmissionResponse,
 )
+from app.schemas.errors import ErrorResponse
 from app.worker.dispatcher import (
     AlignmentDispatchError,
     enqueue_alignment,
@@ -26,41 +33,42 @@ router = APIRouter()
     response_model=AlignmentSubmissionResponse,
     status_code=status.HTTP_202_ACCEPTED,
     summary="Submit an alignment job",
-    description=(
-        "Creates an alignment job and dispatches it to the "
-        "background worker through Redis."
-    ),
-    response_description="The accepted alignment job.",
+    responses={
+        422: {"model": ErrorResponse},
+        500: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
 )
 async def submit_alignment(
     payload: AlignmentSubmissionRequest,
     request: Request,
     session: Annotated[AsyncSession, Depends(get_db)],
 ) -> AlignmentSubmissionResponse:
-    """
-    Create and dispatch a background alignment job.
-
-    The database transaction is committed before task dispatch.
-    If dispatch fails, the persisted job is marked failed.
-    """
+    """Persist and dispatch a background alignment job."""
 
     settings = request.app.state.settings
 
-    if len(payload.guide_sequence) > settings.max_sequence_length:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=(
-                "Guide sequence exceeds the maximum allowed length of "
-                f"{settings.max_sequence_length} bases."
+    maximum_length = min(
+        settings.max_sequence_length,
+        256,
+    )
+
+    if len(payload.guide_sequence) > maximum_length:
+        raise GeneWeaverError(
+            message=(
+                "Guide sequence exceeds the maximum allowed "
+                f"length of {maximum_length} bases."
             ),
+            code="VALIDATION_ERROR",
+            status_code=422,
         )
 
     job = AlignmentJob(
         guide_sequence=payload.guide_sequence,
         pam_type=payload.pam_type,
         reference_genome=payload.reference_genome,
-        reference_dataset_version=payload.reference_dataset_version,
-        reference_dataset_checksum=payload.reference_dataset_checksum,
+        reference_dataset_version=(payload.reference_dataset_version),
+        reference_dataset_checksum=(payload.reference_dataset_checksum),
         algorithm_name=payload.algorithm_name,
         algorithm_version=payload.algorithm_version,
         compute_backend=(payload.compute_backend or settings.alignment_backend),
@@ -72,53 +80,44 @@ async def submit_alignment(
     try:
         session.add(job)
         await session.flush()
+
+        job_id = job.id
+
         await session.commit()
-        await session.refresh(job)
 
     except SQLAlchemyError as exc:
         await session.rollback()
-
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unable to create the alignment job.",
-        ) from exc
+        raise DatabaseOperationError() from exc
 
     try:
-        enqueue_alignment(job.id)
+        await run_in_threadpool(
+            enqueue_alignment,
+            job_id,
+        )
 
     except AlignmentDispatchError as exc:
         try:
             job.status = "failed"
-            job.error_message = (
-                "Background task dispatch failed. " "Please retry the submission."
-            )
+            job.error_message = "Background task dispatch failed."
             job.completed_at = datetime.now(timezone.utc)
             job.updated_at = datetime.now(timezone.utc)
 
             await session.commit()
 
-        except SQLAlchemyError:
+        except SQLAlchemyError as database_exc:
             await session.rollback()
+            raise DatabaseOperationError() from database_exc
 
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=(
-                    "Task dispatch failed and the job status "
-                    "could not be updated. Contact the administrator."
-                ),
-            ) from exc
-
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={
-                "message": "Unable to dispatch the alignment job.",
-                "job_id": str(job.id),
+        raise ServiceUnavailableError(
+            message="Unable to dispatch the alignment job.",
+            details={
+                "job_id": str(job_id),
                 "status": "failed",
             },
         ) from exc
 
     return AlignmentSubmissionResponse(
-        job_id=job.id,
+        job_id=job_id,
         status="pending",
         message="Alignment job accepted and queued for processing.",
     )

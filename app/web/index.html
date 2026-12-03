@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="api-prefix" content="__API_PREFIX__">
+    <meta name="docs-enabled" content="__DOCS_ENABLED__">
+
+    <title>GeneWeaver | Genomic Research Workspace</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/dashboard.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">GW</div>
+            <div>
+                <h1>GeneWeaver</h1>
+                <small>Genomic computing</small>
+            </div>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+
+        <nav>
+            <a href="#overview">Overview</a>
+            <a href="#alignment">New alignment</a>
+            <a href="#jobs">Job tracking</a>
+            <a href="#results">Alignment results</a>
+        </nav>
+
+        <p class="nav-label">DEVELOPER</p>
+
+        <nav>
+            <a href="/docs" data-docs>API documentation</a>
+            <a href="/redoc" data-docs>API reference</a>
+            <a href="/health">Health endpoint</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="indicator"></span>
+            Research development build
+        </div>
+
+    </aside>
+
+    <main class="workspace">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">RESEARCH PLATFORM</span>
+                <h2>Genomic research workspace</h2>
+            </div>
+
+            <span id="health-status" class="status">
+                Checking API...
+            </span>
+        </header>
+
+        <section id="overview" class="hero">
+
+            <div>
+                <span class="eyebrow">GENEWEAVER ENGINE</span>
+
+                <h2>Explore genomic sequences.</h2>
+
+                <p>
+                    Submit alignment jobs, monitor processing,
+                    inspect stored results and manage research
+                    workflows from a unified workspace.
+                </p>
+
+                <a href="#alignment" class="primary-link">
+                    Start an alignment
+                </a>
+            </div>
+
+            <div class="dna-art" aria-hidden="true">
+                <svg viewBox="0 0 300 180">
+                    <g stroke="#5eead4"
+                       stroke-width="2" opacity=".5">
+                        <path d="M30 90 H270"/>
+                        <path d="M45 57 V123"/>
+                        <path d="M70 38 V142"/>
+                        <path d="M95 40 V140"/>
+                        <path d="M120 60 V120"/>
+                        <path d="M150 90 V90"/>
+                        <path d="M180 60 V120"/>
+                        <path d="M205 40 V140"/>
+                        <path d="M230 38 V142"/>
+                        <path d="M255 57 V123"/>
+                    </g>
+                    <path
+                        d="M30 90 C70 -10 110 -10 150 90
+                           S230 190 270 90"
+                        fill="none" stroke="#2dd4bf"
+                        stroke-width="5"/>
+                    <path
+                        d="M30 90 C70 190 110 190 150 90
+                           S230 -10 270 90"
+                        fill="none" stroke="#60a5fa"
+                        stroke-width="5"/>
+                </svg>
+            </div>
+
+        </section>
+
+        <section class="metrics">
+
+            <article class="metric">
+                <span>API status</span>
+                <strong id="api-metric">Checking</strong>
+            </article>
+
+            <article class="metric">
+                <span>Application version</span>
+                <strong id="version-metric">--</strong>
+            </article>
+
+            <article class="metric">
+                <span>Job status</span>
+                <strong id="job-metric">No job</strong>
+            </article>
+
+            <article class="metric">
+                <span>Stored results</span>
+                <strong id="results-metric">--</strong>
+            </article>
+
+        </section>
+
+        <div class="notice">
+            <strong>Research development environment</strong>
+            <p>
+                Job submission and retrieval are available.
+                Genome-wide scientific processing is not yet
+                implemented. This application is not intended
+                for clinical use.
+            </p>
+        </div>
+
+        <section id="alignment" class="panel">
+
+            <div class="section-heading">
+                <span class="eyebrow">01 / ANALYSIS</span>
+                <h2>New alignment</h2>
+                <p>Configure and submit an alignment job.</p>
+            </div>
+
+            <form id="alignment-form">
+
+                <label for="sequence">Guide DNA sequence</label>
+
+                <textarea id="sequence"
+                          rows="4"
+                          maxlength="1024"
+                          required
+                          placeholder="Enter a DNA sequence"></textarea>
+
+                <div class="sequence-stats">
+                    <span id="sequence-length">0 bases</span>
+                    <span id="gc-content">GC: --</span>
+                    <span id="sequence-validity">
+                        Enter a sequence
+                    </span>
+                </div>
+
+                <div id="sequence-preview"
+                     class="sequence-preview"></div>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label for="genome">
+                            Reference identifier
+                        </label>
+                        <input id="genome"
+                               value="GRCh38"
+                               maxlength="128"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="dataset-version">
+                            Dataset version
+                        </label>
+                        <input id="dataset-version"
+                               value="v1"
+                               maxlength="128"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="pam">PAM specification</label>
+                        <input id="pam"
+                               value="NGG"
+                               maxlength="32"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="backend">
+                            Requested compute backend
+                        </label>
+                        <select id="backend">
+                            <option value="auto">Automatic</option>
+                            <option value="cpu">CPU</option>
+                            <option value="gpu">GPU</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <p class="muted">
+                    Reference and backend selections are requested
+                    settings, not verified resource availability.
+                </p>
+
+                <button id="submit-button" type="submit">
+                    Submit alignment job
+                </button>
+
+            </form>
+
+            <div id="submit-message"
+                 class="message"
+                 role="status"
+                 hidden></div>
+
+        </section>
+
+        <section id="jobs" class="panel">
+
+            <div class="section-heading">
+                <span class="eyebrow">02 / EXECUTION</span>
+                <h2>Job tracking</h2>
+                <p>Retrieve the current status of a stored job.</p>
+            </div>
+
+            <form id="lookup-form" class="lookup-form">
+
+                <div>
+                    <label for="job-id">Alignment job UUID</label>
+
+                    <input id="job-id"
+                           required
+                           placeholder="Enter job UUID">
+                </div>
+
+                <button type="submit">Retrieve job</button>
+
+            </form>
+
+            <div id="lookup-message"
+                 class="message"
+                 role="status"
+                 hidden></div>
+
+            <div id="job-details" hidden>
+
+                <div class="job-header">
+                    <h3>Execution status</h3>
+                    <span id="job-status" class="status">--</span>
+                </div>
+
+                <progress id="job-progress"
+                          value="0"
+                          max="100"></progress>
+
+                <p id="progress-label">0%</p>
+
+                <dl class="details-grid">
+                    <div>
+                        <dt>Job identifier</dt>
+                        <dd id="detail-id">--</dd>
+                    </div>
+                    <div>
+                        <dt>Reference genome</dt>
+                        <dd id="detail-genome">--</dd>
+                    </div>
+                    <div>
+                        <dt>Dataset version</dt>
+                        <dd id="detail-version">--</dd>
+                    </div>
+                    <div>
+                        <dt>Requested backend</dt>
+                        <dd id="detail-backend">--</dd>
+                    </div>
+                    <div>
+                        <dt>Algorithm</dt>
+                        <dd id="detail-algorithm">--</dd>
+                    </div>
+                    <div>
+                        <dt>Created at</dt>
+                        <dd id="detail-created">--</dd>
+                    </div>
+                </dl>
+
+                <button id="refresh-button"
+                        type="button"
+                        class="secondary">
+                    Refresh job status
+                </button>
+
+            </div>
+
+        </section>
+
+        <section id="results" class="panel">
+
+            <div class="section-heading">
+                <span class="eyebrow">03 / SCIENTIFIC OUTPUT</span>
+                <h2>Alignment results</h2>
+                <p id="results-summary">
+                    Retrieve a job to view stored results.
+                </p>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Chromosome</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Strand</th>
+                            <th>Target sequence</th>
+                            <th>PAM</th>
+                            <th>Mismatches</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="results-body"></tbody>
+                </table>
+
+            </div>
+
+            <p class="muted">
+                Coordinates use zero-based, half-open intervals.
+                Scores are not clinical probabilities.
+            </p>
+
+        </section>
+
+        <footer>
+            GeneWeaver · Computational Genomics Research Platform
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
