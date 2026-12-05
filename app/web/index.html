@@ -12,6 +12,9 @@
 
     <link rel="stylesheet" href="/static/styles.css">
     <script src="/static/dashboard.js" defer></script>
+    
+    <link rel="stylesheet" href="/static/monitoring.css">
+    <script src="/static/monitoring.js" defer></script>
 </head>
 
 <body>
@@ -35,6 +38,7 @@
             <a href="#alignment">New alignment</a>
             <a href="#jobs">Job tracking</a>
             <a href="#results">Alignment results</a>
+            <a href="#monitoring">System monitoring</a>
         </nav>
 
         <p class="nav-label">DEVELOPER</p>
@@ -348,6 +352,106 @@
             <p class="muted">
                 Coordinates use zero-based, half-open intervals.
                 Scores are not clinical probabilities.
+            </p>
+        
+        </section>
+
+        <section id="monitoring" class="panel">
+
+            <div class="section-heading">
+                <span class="eyebrow">04 / INFRASTRUCTURE</span>
+                <h2>System intelligence</h2>
+                <p>
+                    Live compute resources and infrastructure diagnostics.
+                </p>
+            </div>
+
+            <div class="monitor-toolbar">
+                <span id="monitor-status" role="status">
+                    Awaiting measurements
+                </span>
+
+                <button id="monitor-refresh"
+                        class="secondary"
+                        type="button">
+                    Refresh telemetry
+                </button>
+            </div>
+
+            <div class="monitor-grid">
+
+                <article class="monitor-card">
+                    <span>CPU utilization</span>
+                    <strong id="monitor-cpu">--</strong>
+                    <progress id="monitor-cpu-bar"
+                            max="100"></progress>
+                    <small id="monitor-cores">--</small>
+                </article>
+
+                <article class="monitor-card">
+                    <span>Memory utilization</span>
+                    <strong id="monitor-memory">--</strong>
+                    <progress id="monitor-memory-bar"
+                            max="100"></progress>
+                    <small id="monitor-memory-detail">--</small>
+                </article>
+
+                <article class="monitor-card">
+                    <span>NVIDIA GPU utilization</span>
+                    <strong id="monitor-gpu">--</strong>
+                    <small id="monitor-gpu-name">--</small>
+                </article>
+
+                <article class="monitor-card">
+                    <span>Configured compute backend</span>
+                    <strong id="monitor-backend">--</strong>
+                    <small>Configuration, not execution proof</small>
+                </article>
+
+            </div>
+
+            <div class="monitor-chart">
+                <h3>Resource utilization history</h3>
+
+                <canvas id="monitor-history"
+                        width="900"
+                        height="260"
+                        role="img"
+                        aria-label="CPU and memory utilization history">
+                </canvas>
+
+                <div class="monitor-legend">
+                    <span class="legend-cpu">CPU</span>
+                    <span class="legend-memory">Memory</span>
+                </div>
+            </div>
+
+            <div class="monitor-services">
+                <h3>Infrastructure health</h3>
+
+                <div class="monitor-service">
+                    <span>Database</span>
+                    <strong id="monitor-database">--</strong>
+                </div>
+
+                <div class="monitor-service">
+                    <span>Redis</span>
+                    <strong id="monitor-redis">--</strong>
+                </div>
+
+                <div class="monitor-service">
+                    <span>Host uptime</span>
+                    <strong id="monitor-uptime">--</strong>
+                </div>
+            </div>
+
+            <p id="monitor-updated" class="muted">
+                No measurements received.
+            </p>
+
+            <p class="muted">
+                Measurements describe the API host.
+                They do not verify genome-wide alignment capability.
             </p>
 
         </section>

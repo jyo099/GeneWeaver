@@ -1,12 +1,13 @@
-"""
-GeneWeaver API v1 Router.
-
-Centralizes registration of version 1 API endpoints.
-"""
+"""GeneWeaver API v1 Router."""
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import align, health, results
+from app.api.v1.endpoints import (
+    align,
+    health,
+    results,
+    telemetry,
+)
 
 api_router = APIRouter()
 
@@ -23,4 +24,9 @@ api_router.include_router(
 api_router.include_router(
     results.router,
     tags=["Results"],
+)
+
+api_router.include_router(
+    telemetry.router,
+    tags=["Telemetry"],
 )
