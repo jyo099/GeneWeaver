@@ -17,7 +17,7 @@ const UUID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const REQUEST_TIMEOUT = 15000;
-const POLLING_INTERVAL = 3000;
+const POLLING_INTERVAL = 1000;
 
 let activeJobId = null;
 let lookupGeneration = 0;

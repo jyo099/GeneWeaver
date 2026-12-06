@@ -14,7 +14,22 @@ from sqlalchemy.ext.asyncio import (
 from app.core.config import Settings
 from app.main import create_app
 from app.models.database import Base, get_db
+from app.services.alignment_readiness import AlignmentReadiness
 from app.worker.dispatcher import AlignmentDispatchError
+
+
+@pytest.fixture(autouse=True)
+def configured_processor(monkeypatch: pytest.MonkeyPatch):
+    """Isolate API submission tests from processor configuration."""
+
+    monkeypatch.setattr(
+        "app.api.v1.endpoints.align.check_alignment_readiness",
+        lambda: AlignmentReadiness(
+            available=True,
+            code="PROCESSOR_CONFIGURED",
+            message="Test processor configured.",
+        ),
+    )
 
 
 @pytest.fixture
@@ -53,19 +68,20 @@ def test_client():
 
     application.dependency_overrides[get_db] = override_get_db
 
-    with TestClient(application) as client:
-        yield client
-
-    application.dependency_overrides.clear()
+    try:
+        with TestClient(application) as client:
+            yield client
+    finally:
+        application.dependency_overrides.clear()
 
 
 def valid_payload() -> dict:
     """Return a valid alignment submission."""
 
     return {
-        "guide_sequence": "ACGTACGTACGTACGTACGT",
-        "pam_type": "NGG",
-        "reference_genome": "GRCh38",
+        "guide_sequence": "ATGCGTACGTAGCTAGCTAG",
+        "pam_type": "NONE",
+        "reference_genome": "sample-reference",
         "reference_dataset_version": "v1",
         "algorithm_name": "geneweaver-baseline",
         "algorithm_version": "0.1.0",
@@ -101,7 +117,7 @@ def test_submit_alignment_returns_202(
         json=valid_payload(),
     )
 
-    assert response.status_code == 202
+    assert response.status_code == 202, response.text
 
     body = response.json()
 
@@ -129,7 +145,10 @@ def test_submit_alignment_normalizes_sequence(
     payload = valid_payload()
     payload["guide_sequence"] = " acgt acgt acgt acgt acgt "
 
-    response = test_client.post("/api/v1/align", json=payload)
+    response = test_client.post(
+        "/api/v1/align",
+        json=payload,
+    )
 
     assert response.status_code == 202
 
@@ -152,7 +171,10 @@ def test_submit_alignment_rejects_invalid_sequences(
     payload = valid_payload()
     payload["guide_sequence"] = sequence
 
-    response = test_client.post("/api/v1/align", json=payload)
+    response = test_client.post(
+        "/api/v1/align",
+        json=payload,
+    )
 
     assert response.status_code == 422
 
@@ -163,7 +185,6 @@ def test_submit_alignment_rejects_oversized_sequence(
     """Sequences exceeding storage limits are rejected."""
 
     payload = valid_payload()
-
     payload["guide_sequence"] = "A" * 257
 
     response = test_client.post(
@@ -176,7 +197,6 @@ def test_submit_alignment_rejects_oversized_sequence(
     body = response.json()
 
     assert body["error"]["code"] == "VALIDATION_ERROR"
-
     assert body["error"]["details"]["issues"]
 
 
@@ -227,3 +247,45 @@ def test_dispatch_failure_marks_job_failed(
 
     assert details["status"] == "failed"
     assert UUID(details["job_id"])
+
+
+def test_submit_alignment_rejects_unavailable_processor(
+    test_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Unavailable processors must reject jobs before dispatch."""
+
+    import app.api.v1.endpoints.align as alignment_endpoint
+
+    dispatched_jobs: list[UUID] = []
+
+    monkeypatch.setattr(
+        alignment_endpoint,
+        "check_alignment_readiness",
+        lambda: AlignmentReadiness(
+            available=False,
+            code="PROCESSOR_UNAVAILABLE",
+            message="Genome-wide alignment processor is unavailable.",
+        ),
+    )
+
+    def fake_enqueue(job_id: UUID) -> str:
+        dispatched_jobs.append(job_id)
+        return str(job_id)
+
+    monkeypatch.setattr(
+        alignment_endpoint,
+        "enqueue_alignment",
+        fake_enqueue,
+    )
+
+    response = test_client.post(
+        "/api/v1/align",
+        json=valid_payload(),
+    )
+
+    # The API must reject unsupported alignment requests.
+    assert response.status_code == 503
+
+    # No background alignment task should be dispatched.
+    assert dispatched_jobs == []

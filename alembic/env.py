@@ -5,6 +5,8 @@ Supports asynchronous database connections and offline SQL generation.
 Uses the existing application settings and SQLAlchemy metadata.
 """
 
+import asyncio
+import sys
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -87,11 +89,15 @@ async def run_async_migrations() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations against the configured database."""
+    """Run asynchronous database migrations."""
 
-    import asyncio
-
-    asyncio.run(run_async_migrations())
+    if sys.platform == "win32":
+        asyncio.run(
+            run_async_migrations(),
+            loop_factory=asyncio.SelectorEventLoop,
+        )
+    else:
+        asyncio.run(run_async_migrations())
 
 
 if context.is_offline_mode():

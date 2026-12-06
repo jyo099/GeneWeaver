@@ -12,9 +12,7 @@ from sqlalchemy.ext.asyncio import (
 
 from app.models.alignment import AlignmentJob
 from app.models.database import Base
-from app.worker.processor import (
-    UnavailableAlignmentProcessor,
-)
+from app.worker.processor import UnavailableAlignmentProcessor
 from app.worker.tasks import (
     AlignmentJobNotFoundError,
     execute_alignment_job,
@@ -144,6 +142,7 @@ async def test_worker_records_processor_failure(
         assert stored_job is not None
         assert stored_job.status == "failed"
         assert stored_job.completed_at is not None
+        assert stored_job.error_message is not None
         assert "Simulated processor failure" in stored_job.error_message
 
 
@@ -157,10 +156,12 @@ async def test_worker_does_not_restart_completed_job(
 
     async with session_factory() as session:
         stored_job = await session.get(AlignmentJob, job.id)
+
         assert stored_job is not None
 
         stored_job.status = "completed"
         stored_job.progress = 100
+
         await session.commit()
 
     result = await execute_alignment_job(
@@ -184,7 +185,7 @@ async def test_worker_does_not_restart_completed_job(
 async def test_worker_marks_unavailable_processor_as_failed(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
-    """The default processor must not fabricate genome-wide results."""
+    """The default processor must reject unsupported alignment jobs."""
 
     job = await create_pending_job(session_factory)
 
@@ -195,14 +196,19 @@ async def test_worker_marks_unavailable_processor_as_failed(
     )
 
     assert result["status"] == "failed"
-    assert "Genome-wide alignment is not available yet" in result["error"]
+    assert "AlignmentProcessorUnavailableError" in result["error"]
+
+    assert "Local reference dataset is unavailable." in result["error"]
 
     async with session_factory() as session:
         stored_job = await session.get(AlignmentJob, job.id)
 
         assert stored_job is not None
         assert stored_job.status == "failed"
-        assert "No alignment results were generated" in stored_job.error_message
+        assert stored_job.progress == 0
+        assert stored_job.completed_at is not None
+        assert stored_job.error_message is not None
+        assert stored_job.error_message == result["error"]
 
 
 @pytest.mark.asyncio

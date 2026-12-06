@@ -42,3 +42,5 @@ htmlcov/
 *.db-shm
 *.sqlite
 *.sqlite3
+
+geneweaver_diagnostics.txt
