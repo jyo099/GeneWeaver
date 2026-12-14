@@ -46,3 +46,33 @@ Jobs · Results · Provenance · Users
 Scientific compute engine
 
 FASTA/FASTQ · Genome indexing · Alignment · CRISPR off-target scoring · CPU/GPU
+
+
+
+## Research Platform Documentation
+
+GeneWeaver provides an integrated research dashboard
+for genomic sequence comparison, asynchronous job
+execution and scientific result management.
+
+### Validated Development Milestone
+
+- 330 automated tests passed.
+- Four live container deployment tests passed.
+- PostgreSQL and Redis integration validated.
+- Background alignment execution validated.
+- Persistent scientific result storage validated.
+- Docker Compose deployment validated.
+
+### Documentation
+
+- [Research Platform](docs/research-platform.md)
+- [Scientific Validation](docs/scientific-validation.md)
+- [Integration Testing](docs/integration-testing.md)
+- [Docker Deployment](docs/docker-deployment.md)
+
+### Release Status
+
+GeneWeaver is currently an experimental research
+platform under active development. Scientific results
+must be interpreted within the documented limitations.
