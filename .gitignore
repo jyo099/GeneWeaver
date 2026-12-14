@@ -44,3 +44,15 @@ htmlcov/
 *.sqlite3
 
 geneweaver_diagnostics.txt
+
+# Docker Compose private configuration
+.env.compose
+!.env.compose.example
+
+# Local diagnostics
+geneweaver_diagnostics.txt
+
+# Local database files
+*.db
+*.db-shm
+*.db-wal

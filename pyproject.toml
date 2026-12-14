@@ -40,7 +40,8 @@ database = [
 
 cache = [
     "redis>=5.0",
-    "celery>=5.4"
+    "celery>=5.4",
+    "packaging>=24.0"
 ]
 
 dev = [
