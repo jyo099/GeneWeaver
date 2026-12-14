@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     align,
     health,
+    references,
     results,
     telemetry,
 )
@@ -30,3 +31,4 @@ api_router.include_router(
     telemetry.router,
     tags=["Telemetry"],
 )
+api_router.include_router(references.router)

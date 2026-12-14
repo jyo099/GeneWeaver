@@ -76,3 +76,29 @@ execution and scientific result management.
 GeneWeaver is currently an experimental research
 platform under active development. Scientific results
 must be interpreted within the documented limitations.
+
+
+## Reference Genome Discovery
+
+GeneWeaver provides a reference dataset discovery API
+that exposes validated genomic metadata.
+
+Endpoint:
+
+    GET /api/v1/references
+
+Supported information:
+
+- Reference dataset identifier and version.
+- Reference sequence identifiers.
+- Individual sequence lengths.
+- Total nucleotide bases.
+- SHA-256 integrity checksum.
+- Dataset validation status.
+- Scientific usage limitations.
+
+Metadata is calculated dynamically from the actual
+reference FASTA dataset rather than hardcoded results.
+
+The current implementation supports the bundled local
+sample reference dataset for research and development.
