@@ -102,3 +102,20 @@ reference FASTA dataset rather than hardcoded results.
 
 The current implementation supports the bundled local
 sample reference dataset for research and development.
+
+
+
+## Reference Genome Indexing
+
+GeneWeaver includes a bounded k-mer indexing engine
+for efficient exact-match reference sequence lookup.
+
+The engine supports configurable k-mer sizes,
+multiple reference sequences, overlapping matches,
+validated genomic coordinates and indexing statistics.
+
+This module establishes the foundation for future
+indexed CRISPR alignment and candidate retrieval.
+
+See [Genome Indexing](docs/genome-indexing.md)
+for implementation details and scientific limitations.
