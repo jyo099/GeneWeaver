@@ -3,9 +3,11 @@
 from fastapi import APIRouter, HTTPException
 from starlette.concurrency import run_in_threadpool
 
+from app.engine.genome_index import GenomeIndex
 from app.services.reference_genome import (
     REFERENCE_ID,
     REFERENCE_VERSION,
+    ReferenceGenomeError,
     load_reference,
 )
 
@@ -57,3 +59,42 @@ async def list_reference_genomes() -> dict:
             }
         ],
     }
+
+
+def build_reference_statistics() -> dict:
+    """Calculate indexing statistics from the actual reference."""
+
+    dataset = load_reference(
+        REFERENCE_ID,
+        REFERENCE_VERSION,
+    )
+
+    index = GenomeIndex(kmer_size=8)
+
+    index.build({record.sequence_id: record.sequence for record in dataset.records})
+
+    return {
+        "identifier": dataset.identifier,
+        "version": dataset.version,
+        "checksum": dataset.checksum,
+        "index_type": "in_memory_kmer",
+        "statistics": index.statistics(),
+        "execution_backend": "cpu",
+        "dataset_type": "local_sample",
+    }
+
+
+@router.get("/statistics")
+async def reference_statistics() -> dict:
+    """Return computed reference indexing statistics."""
+
+    try:
+        return await run_in_threadpool(
+            build_reference_statistics,
+        )
+
+    except (ReferenceGenomeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Reference statistics are unavailable.",
+        ) from exc

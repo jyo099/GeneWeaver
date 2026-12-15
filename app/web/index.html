@@ -39,6 +39,7 @@
             <a href="#jobs">Job tracking</a>
             <a href="#results">Alignment results</a>
             <a href="#monitoring">System monitoring</a>
+            <a href="#references">Reference intelligence</a>
         </nav>
 
         <p class="nav-label">DEVELOPER</p>
@@ -150,6 +151,90 @@
                 for clinical use.
             </p>
         </div>
+        
+        <section id="references" class="panel">
+
+            <div class="section-heading">
+                <span class="eyebrow">REFERENCE INTELLIGENCE</span>
+                <h2>Reference genome explorer</h2>
+                <p>
+                    Inspect validated reference datasets and
+                    computed indexing statistics.
+                </p>
+            </div>
+
+            <div class="reference-toolbar">
+                <span id="reference-status" role="status">
+                    Awaiting reference information
+                </span>
+
+                <button id="reference-refresh"
+                        class="secondary"
+                        type="button">
+                    Refresh dataset
+                </button>
+            </div>
+
+            <div class="reference-grid">
+
+                <article class="reference-card">
+                    <span>Reference dataset</span>
+                    <strong id="reference-name">--</strong>
+                </article>
+
+                <article class="reference-card">
+                    <span>Dataset version</span>
+                    <strong id="reference-version">--</strong>
+                </article>
+
+                <article class="reference-card">
+                    <span>Reference sequences</span>
+                    <strong id="reference-count">--</strong>
+                </article>
+
+                <article class="reference-card">
+                    <span>Total nucleotide bases</span>
+                    <strong id="reference-bases">--</strong>
+                </article>
+
+                <article class="reference-card">
+                    <span>Unique k-mers</span>
+                    <strong id="reference-kmers">--</strong>
+                </article>
+
+                <article class="reference-card">
+                    <span>Indexed positions</span>
+                    <strong id="reference-positions">--</strong>
+                </article>
+
+                <article class="reference-card">
+                    <span>K-mer size</span>
+                    <strong id="reference-kmer-size">--</strong>
+                </article>
+
+                <article class="reference-card">
+                    <span>Index computation backend</span>
+                    <strong id="reference-backend">--</strong>
+                </article>
+
+            </div>
+
+            <div class="reference-integrity">
+                <h3>Dataset fingerprint</h3>
+
+                <p class="muted">SHA-256 checksum</p>
+
+                <code id="reference-checksum">--</code>
+            </div>
+
+            <p class="muted">
+                Statistics are calculated from the local sample
+                reference dataset. Indexing statistics do not
+                establish genome-wide alignment performance.
+            </p>
+
+        </section>
+
 
         <section id="alignment" class="panel">
 

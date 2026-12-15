@@ -895,6 +895,74 @@ async function submitAlignment(event) {
 }
 
 
+async function loadReferenceIntelligence() {
+    const button = $("reference-refresh");
+
+    button.disabled = true;
+
+    setText(
+        "reference-status",
+        "Calculating reference statistics..."
+    );
+
+    try {
+        const data = await apiRequest(
+            "/references/statistics"
+        );
+
+        if (!data || !data.statistics) {
+            throw new Error(
+                "Invalid reference statistics response."
+            );
+        }
+
+        const stats = data.statistics;
+
+        setText("reference-name", data.identifier);
+        setText("reference-version", data.version);
+        setText("reference-count", stats.sequence_count);
+        setText("reference-bases", stats.total_bases);
+        setText("reference-kmers", stats.unique_kmers);
+        setText("reference-positions", stats.indexed_positions);
+        setText("reference-kmer-size", stats.kmer_size);
+        setText("reference-backend", data.execution_backend);
+        setText("reference-checksum", data.checksum);
+
+        setText(
+            "reference-status",
+            "Reference statistics calculated successfully."
+        );
+
+        $("reference-status").classList.remove("error");
+
+    } catch (error) {
+        const fields = [
+            "reference-name",
+            "reference-version",
+            "reference-count",
+            "reference-bases",
+            "reference-kmers",
+            "reference-positions",
+            "reference-kmer-size",
+            "reference-backend",
+            "reference-checksum"
+        ];
+
+        fields.forEach((id) => setText(id, "--"));
+
+        setText(
+            "reference-status",
+            formatError(error)
+        );
+
+        $("reference-status").classList.add("error");
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
 /* =====================================================
    11. DASHBOARD INITIALIZATION
 ===================================================== */
@@ -960,6 +1028,12 @@ function initializeDashboard() {
     );
 
     updateSequencePreview();
+    $("reference-refresh").addEventListener(
+    "click",
+    loadReferenceIntelligence
+    );
+
+    loadReferenceIntelligence();
 
     checkHealth();
 }
