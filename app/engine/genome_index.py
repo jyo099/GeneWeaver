@@ -1,10 +1,8 @@
-
 """Bounded k-mer indexing for genomic reference sequences."""
 
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
-
 
 VALID_BASES = frozenset("ACGT")
 REFERENCE_BASES = frozenset("ACGTN")
@@ -31,14 +29,10 @@ class GenomeIndex:
             or not isinstance(kmer_size, int)
             or not 1 <= kmer_size <= MAX_KMER_SIZE
         ):
-            raise ValueError(
-                f"K-mer size must be between 1 and {MAX_KMER_SIZE}."
-            )
+            raise ValueError(f"K-mer size must be between 1 and {MAX_KMER_SIZE}.")
 
         self._kmer_size = kmer_size
-        self._index: dict[
-            str, tuple[GenomePosition, ...]
-        ] = {}
+        self._index: dict[str, tuple[GenomePosition, ...]] = {}
 
         self._sequence_count = 0
         self._total_bases = 0
@@ -93,10 +87,7 @@ class GenomeIndex:
                     )
                 )
 
-        self._index = {
-            kmer: tuple(positions)
-            for kmer, positions in new_index.items()
-        }
+        self._index = {kmer: tuple(positions) for kmer, positions in new_index.items()}
 
         self._sequence_count = len(sequences)
         self._total_bases = total_bases
@@ -109,14 +100,12 @@ class GenomeIndex:
             raise RuntimeError("Genome index has not been built.")
 
         if not isinstance(kmer, str):
-            raise ValueError("K-mer must be a string.")
+            raise TypeError("K-mer must be a string.")
 
         normalized = kmer.upper()
 
         if len(normalized) != self.kmer_size:
-            raise ValueError(
-                f"Query must contain exactly {self.kmer_size} bases."
-            )
+            raise ValueError(f"Query must contain exactly {self.kmer_size} bases.")
 
         if not set(normalized).issubset(VALID_BASES):
             raise ValueError("Query must contain only A, C, G and T.")
@@ -135,7 +124,6 @@ class GenomeIndex:
             "total_bases": self._total_bases,
             "unique_kmers": len(self._index),
             "indexed_positions": sum(
-                len(positions)
-                for positions in self._index.values()
+                len(positions) for positions in self._index.values()
             ),
         }

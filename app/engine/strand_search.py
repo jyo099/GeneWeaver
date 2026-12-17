@@ -28,7 +28,7 @@ def reverse_complement(sequence: str) -> str:
     """Return the reverse complement of a DNA sequence."""
 
     if not isinstance(sequence, str):
-        raise ValueError("DNA sequence must be a string.")
+        raise TypeError("DNA sequence must be a string.")
 
     normalized = sequence.upper()
 
@@ -46,7 +46,7 @@ def search_both_strands(
     """Compare a query against both reference orientations."""
 
     if not isinstance(reference, str):
-        raise ValueError("Reference must be a DNA string.")
+        raise TypeError("Reference must be a DNA string.")
 
     if len(reference) > MAX_REFERENCE_BASES:
         raise ValueError("Reference exceeds the supported limit.")

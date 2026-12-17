@@ -11,13 +11,18 @@
     <title>GeneWeaver | Genomic Research Workspace</title>
 
     <link rel="stylesheet" href="/static/styles.css">
-    <script src="/static/dashboard.js" defer></script>
-    
     <link rel="stylesheet" href="/static/monitoring.css">
+    <link rel="stylesheet" href="/static/research-workspace.css?v=3">
+
+    <!-- dashboard.js owns the history, charts and report downloads. -->
+    <script src="/static/dashboard.js?v=3" defer></script>
     <script src="/static/monitoring.js" defer></script>
 </head>
 
 <body>
+<noscript>
+    <p class="notice">Enable JavaScript to retrieve jobs, display charts and download reports.</p>
+</noscript>
 
 <div class="app-shell">
 
@@ -33,18 +38,19 @@
 
         <p class="nav-label">WORKSPACE</p>
 
-        <nav>
-            <a href="#overview">Overview</a>
+        <nav id="workspace-navigation" aria-label="Workspace">
+            <a href="#overview" aria-current="location">Overview</a>
+            <a href="#references">Reference intelligence</a>
             <a href="#alignment">New alignment</a>
             <a href="#jobs">Job tracking</a>
-            <a href="#results">Alignment results</a>
+            <a href="#history">Job history</a>
+            <a href="#results">Scientific output</a>
             <a href="#monitoring">System monitoring</a>
-            <a href="#references">Reference intelligence</a>
         </nav>
 
         <p class="nav-label">DEVELOPER</p>
 
-        <nav>
+        <nav aria-label="Developer resources">
             <a href="/docs" data-docs>API documentation</a>
             <a href="/redoc" data-docs>API reference</a>
             <a href="/health">Health endpoint</a>
@@ -65,7 +71,7 @@
                 <h2>Genomic research workspace</h2>
             </div>
 
-            <span id="health-status" class="status">
+            <span id="health-status" class="status" role="status">
                 Checking API...
             </span>
         </header>
@@ -118,7 +124,7 @@
 
         </section>
 
-        <section class="metrics">
+        <section class="metrics" aria-label="Workspace metrics">
 
             <article class="metric">
                 <span>API status</span>
@@ -136,7 +142,12 @@
             </article>
 
             <article class="metric">
-                <span>Stored results</span>
+                <span>Tracked jobs</span>
+                <strong id="tracked-metric">0</strong>
+            </article>
+
+            <article class="metric">
+                <span>Selected report results</span>
                 <strong id="results-metric">--</strong>
             </article>
 
@@ -145,13 +156,12 @@
         <div class="notice">
             <strong>Research development environment</strong>
             <p>
-                Job submission and retrieval are available.
-                Genome-wide scientific processing is not yet
-                implemented. This application is not intended
-                for clinical use.
+                This workspace compares sequences against a local sample dataset.
+                It does not perform genome-wide screening or evaluate PAM compatibility.
+                For research use only.
             </p>
         </div>
-        
+
         <section id="references" class="panel">
 
             <div class="section-heading">
@@ -163,7 +173,7 @@
                 </p>
             </div>
 
-            <div class="reference-toolbar">
+            <div class="reference-toolbar monitor-toolbar">
                 <span id="reference-status" role="status">
                     Awaiting reference information
                 </span>
@@ -175,49 +185,60 @@
                 </button>
             </div>
 
-            <div class="reference-grid">
+            <div class="reference-grid metrics">
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>Reference dataset</span>
                     <strong id="reference-name">--</strong>
                 </article>
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>Dataset version</span>
                     <strong id="reference-version">--</strong>
                 </article>
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>Reference sequences</span>
                     <strong id="reference-count">--</strong>
                 </article>
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>Total nucleotide bases</span>
                     <strong id="reference-bases">--</strong>
                 </article>
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>Unique k-mers</span>
                     <strong id="reference-kmers">--</strong>
                 </article>
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>Indexed positions</span>
                     <strong id="reference-positions">--</strong>
                 </article>
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>K-mer size</span>
                     <strong id="reference-kmer-size">--</strong>
                 </article>
 
-                <article class="reference-card">
+                <article class="reference-card metric">
                     <span>Index computation backend</span>
                     <strong id="reference-backend">--</strong>
                 </article>
 
             </div>
+
+            <dl class="details-grid">
+                <div>
+                    <dt>Dataset type</dt>
+                    <dd id="reference-type">--</dd>
+                </div>
+                <div>
+                    <dt>Index type</dt>
+                    <dd id="reference-index-type">--</dd>
+                </div>
+            </dl>
 
             <div class="reference-integrity">
                 <h3>Dataset fingerprint</h3>
@@ -235,11 +256,10 @@
 
         </section>
 
-
         <section id="alignment" class="panel">
 
             <div class="section-heading">
-                <span class="eyebrow">01 / ANALYSIS</span>
+                <span class="eyebrow">ANALYSIS</span>
                 <h2>New alignment</h2>
                 <p>Configure and submit an alignment job.</p>
             </div>
@@ -252,9 +272,11 @@
                           rows="4"
                           maxlength="1024"
                           required
+                          spellcheck="false"
+                          aria-describedby="sequence-validity"
                           placeholder="Enter a DNA sequence">ATGCGTACGTAGCTAGCTAG</textarea>
 
-                <div class="sequence-stats">
+                <div class="sequence-stats" aria-live="polite">
                     <span id="sequence-length">0 bases</span>
                     <span id="gc-content">GC: --</span>
                     <span id="sequence-validity">
@@ -263,7 +285,7 @@
                 </div>
 
                 <div id="sequence-preview"
-                     class="sequence-preview"></div>
+                     class="sequence-preview" aria-hidden="true"></div>
 
                 <div class="form-grid">
 
@@ -289,10 +311,9 @@
 
                     <div>
                         <label for="pam">PAM specification</label>
-                        <input id="pam"
-                               value="NONE"
-                               maxlength="32"
-                               required>
+                        <select id="pam">
+                            <option value="NONE">NONE (not evaluated)</option>
+                        </select>
                     </div>
 
                     <div>
@@ -300,9 +321,8 @@
                             Requested compute backend
                         </label>
                         <select id="backend">
-                            <option value="auto">Automatic</option>
+                            <option value="auto">Automatic (local CPU)</option>
                             <option value="cpu" selected>CPU</option>
-                            <option value="gpu">GPU</option>
                         </select>
                     </div>
 
@@ -331,9 +351,9 @@
         <section id="jobs" class="panel">
 
             <div class="section-heading">
-                <span class="eyebrow">02 / EXECUTION</span>
+                <span class="eyebrow">EXECUTION</span>
                 <h2>Job tracking</h2>
-                <p>Retrieve the current status of a stored job.</p>
+                <p>Enter a previous job UUID once to add it to this browser’s history.</p>
             </div>
 
             <form id="lookup-form" class="lookup-form">
@@ -343,6 +363,7 @@
 
                     <input id="job-id"
                            required
+                           autocomplete="off" spellcheck="false"
                            placeholder="Enter job UUID">
                 </div>
 
@@ -362,7 +383,7 @@
                     <span id="job-status" class="status">--</span>
                 </div>
 
-                <progress id="job-progress"
+                <progress id="job-progress" aria-label="Job progress"
                           value="0"
                           max="100"></progress>
 
@@ -382,7 +403,7 @@
                         <dd id="detail-version">--</dd>
                     </div>
                     <div>
-                        <dt>Requested backend</dt>
+                        <dt>Recorded backend</dt>
                         <dd id="detail-backend">--</dd>
                     </div>
                     <div>
@@ -390,8 +411,24 @@
                         <dd id="detail-algorithm">--</dd>
                     </div>
                     <div>
-                        <dt>Created at</dt>
+                        <dt>Created at (UTC)</dt>
                         <dd id="detail-created">--</dd>
+                    </div>
+                    <div>
+                        <dt>Queue time</dt>
+                        <dd id="detail-queue-time">--</dd>
+                    </div>
+                    <div>
+                        <dt>Execution time</dt>
+                        <dd id="detail-execution-time">--</dd>
+                    </div>
+                    <div>
+                        <dt>Reference checksum</dt>
+                        <dd id="detail-checksum">--</dd>
+                    </div>
+                    <div>
+                        <dt>Submitted sequence</dt>
+                        <dd id="detail-sequence">--</dd>
                     </div>
                 </dl>
 
@@ -405,48 +442,215 @@
 
         </section>
 
-        <section id="results" class="panel">
-
-            <div class="section-heading">
-                <span class="eyebrow">03 / SCIENTIFIC OUTPUT</span>
-                <h2>Alignment results</h2>
-                <p id="results-summary">
-                    Retrieve a job to view stored results.
-                </p>
+        <section id="history" class="panel research-history">
+            <div class="research-heading">
+                <div>
+                    <h2>Research job history</h2>
+                    <p class="muted">Choose Open report to view a completed job. Active jobs refresh automatically.</p>
+                </div>
+                <button id="history-refresh" type="button" class="secondary">Refresh all jobs</button>
             </div>
+            <div class="research-kpis">
+                <article><span>Tracked</span><strong id="history-total">0</strong></article>
+                <article><span>Completed</span><strong id="history-completed">0</strong></article>
+                <article><span>Active</span><strong id="history-active">0</strong></article>
+                <article><span>Failed / cancelled</span><strong id="history-failed">0</strong></article>
+                <article><span>Unavailable / loading</span><strong id="history-unknown">0</strong></article>
+            </div>
+            <div class="research-toolbar">
+                <label for="history-filter">Filter history
+                    <select id="history-filter">
+                        <option value="all">All tracked jobs</option>
+                        <option value="completed">Completed</option>
+                        <option value="active">Active</option>
+                        <option value="failed">Failed / cancelled</option>
+                        <option value="unknown">Unavailable / loading</option>
+                    </select>
+                </label>
+                <span id="history-message" class="muted" role="status"></span>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Scrollable table">
+                <table class="history-table" aria-label="Tracked jobs">
+                    <thead><tr><th scope="col">Job / created (UTC)</th><th scope="col">Status</th><th scope="col">Stored results</th><th scope="col">Execution time</th><th scope="col">Actions</th></tr></thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+            <p class="muted" id="history-storage">This browser remembers up to 50 job IDs. Remove clears the ID from this list only. Your results stay on the server.</p>
+            <div class="research-comparison">
+                <h3>Results across jobs</h3>
+                <p class="muted">Stored result counts for up to 10 recent completed jobs.</p>
+                <div role="group" id="history-chart" class="research-chart" aria-label="Results across completed jobs"></div>
+            </div>
+            <div class="research-comparison">
+                <h3>Execution time across jobs</h3>
+                <p class="muted">Worker time in milliseconds for up to 10 recent completed jobs with timing data.</p>
+                <div role="group" id="history-duration-chart" class="research-chart" aria-label="Execution duration across completed jobs"></div>
+            </div>
+        </section>
+
+        <section id="results" class="panel">
+            <div class="section-heading">
+                <span class="eyebrow">SCIENTIFIC OUTPUT</span>
+                <h2>Alignment results</h2>
+                <p class="muted">Choose a report below. Each report shows the records returned for one completed job.</p>
+                <div class="research-toolbar report-selector">
+                    <label for="report-select">
+                        Completed job report
+                        <select id="report-select" disabled>
+                            <option value="">No completed reports loaded</option>
+                        </select>
+                    </label>
+                    <span class="status" id="report-state" role="status">Awaiting results</span>
+                </div>
+                <p id="results-summary" role="status">Complete or retrieve a job to view stored results.</p>
+            </div>
+                    <section id="gw-archive" class="gw-report-archive">
+                
+            <h3>Research report archive</h3>
+
+            <p id="gw-archive-summary" role="status">
+                Loading reports...
+            </p>
+
+            <div class="research-actions">
+
+                <button id="gw-all-pdf" type="button" disabled>
+                    Download all jobs PDF
+                </button>
+
+                <button id="gw-selected-pdf"
+                        type="button"
+                        class="secondary"
+                        disabled>
+                    Download selected PDF
+                </button>
+
+                <button id="gw-all-csv"
+                        type="button"
+                        class="secondary"
+                        disabled>
+                    Download job summary CSV
+                </button>
+
+            </div>
+
+            <p id="gw-archive-message"
+            class="muted"
+            role="status"></p>
 
             <div class="table-wrapper">
 
-                <table>
+                <table aria-label="All completed jobs">
                     <thead>
                         <tr>
-                            <th>Chromosome</th>
-                            <th>Start</th>
-                            <th>End</th>
-                            <th>Strand</th>
-                            <th>Target sequence</th>
-                            <th>PAM</th>
-                            <th>Mismatches</th>
-                            <th>Score</th>
+                            <th>Job UUID</th>
+                            <th>Completed (UTC)</th>
+                            <th>Status</th>
+                            <th>Stored results</th>
+                            <th>Returned results</th>
+                            <th>Exact matches</th>
+                            <th>Mean score</th>
+                            <th>Time (ms)</th>
+                            <th>Coverage</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
 
-                    <tbody id="results-body"></tbody>
+                    <tbody id="gw-archive-body"></tbody>
                 </table>
 
             </div>
 
-            <p class="muted">
-                Coordinates use zero-based, half-open intervals.
-                Scores are not clinical probabilities.
-            </p>
-        
+            <div class="gw-chart-card">
+
+                <h3>Compare completed jobs</h3>
+
+                <label for="gw-chart-metric">
+                    Measurement
+                </label>
+
+                <select id="gw-chart-metric">
+                    <option value="stored">
+                        Stored result count
+                    </option>
+
+                    <option value="returned">
+                        Returned record count
+                    </option>
+
+                    <option value="time">
+                        Worker execution time (ms)
+                    </option>
+                </select>
+
+                <p id="gw-chart-note" class="muted"></p>
+
+                <div id="gw-comparison-chart"
+                    class="research-chart"
+                    role="group"
+                    aria-label="Job comparison chart">
+                </div>
+
+            </div>
+
+        </section>
+
+            <div class="report-downloads" role="group" aria-label="Scientific report export">
+                <div class="research-actions">
+                    <button id="analysis-report" type="button" disabled>Download research report</button>
+                    <button id="analysis-csv" class="secondary" type="button" disabled>Download CSV</button>
+                    <button id="analysis-json" class="secondary" type="button" disabled>Download JSON</button>
+                </div>
+                <p class="muted">Downloads become available when you select a completed job. Open the HTML report and choose Print / save PDF to create a PDF.</p>
+                <p id="analysis-export-message" class="muted" role="status"></p>
+            </div>
+
+            <div id="analysis-panel" hidden>
+                <div class="section-heading">
+                    <h3>Alignment analytics</h3>
+                    <p>Summary of the result records returned by the API.</p>
+                </div>
+                <div class="metrics analysis-grid">
+                    <article class="metric analysis-card"><span>Returned results</span><strong id="analysis-count">--</strong></article>
+                    <article class="metric analysis-card"><span>Exact sequence matches</span><strong id="analysis-exact">--</strong></article>
+                    <article class="metric analysis-card"><span>Mean reported score</span><strong id="analysis-mean">--</strong></article>
+                    <article class="metric analysis-card"><span>Highest reported score</span><strong id="analysis-highest">--</strong></article>
+                </div>
+                <div class="monitor-chart">
+                    <h3>Mismatch count distribution</h3>
+                    <div role="group" id="analysis-chart" aria-label="Mismatch distribution"></div>
+                </div>
+                <dl class="details-grid">
+                    <div><dt>Reference checksum</dt><dd id="analysis-checksum">--</dd></div>
+                    <div><dt>Data coverage</dt><dd id="analysis-coverage">--</dd></div>
+                </dl>
+                <p id="analysis-note" class="muted"></p>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Scrollable table">
+                <table aria-label="Selected alignment results">
+                    <thead>
+                        <tr>
+                            <th scope="col">Chromosome</th>
+                            <th scope="col">Start</th>
+                            <th scope="col">End</th>
+                            <th scope="col">Strand</th>
+                            <th scope="col">Target sequence</th>
+                            <th scope="col">PAM</th>
+                            <th scope="col">Mismatches</th>
+                            <th scope="col">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-body"></tbody>
+                </table>
+            </div>
+            <p class="muted">Coordinates use zero-based, half-open intervals. Scores are not clinical probabilities.</p>
+
         </section>
 
         <section id="monitoring" class="panel">
 
             <div class="section-heading">
-                <span class="eyebrow">04 / INFRASTRUCTURE</span>
+                <span class="eyebrow">INFRASTRUCTURE</span>
                 <h2>System intelligence</h2>
                 <p>
                     Live compute resources and infrastructure diagnostics.
@@ -470,7 +674,7 @@
                 <article class="monitor-card">
                     <span>CPU utilization</span>
                     <strong id="monitor-cpu">--</strong>
-                    <progress id="monitor-cpu-bar"
+                    <progress id="monitor-cpu-bar" aria-label="CPU utilization"
                             max="100"></progress>
                     <small id="monitor-cores">--</small>
                 </article>
@@ -478,7 +682,7 @@
                 <article class="monitor-card">
                     <span>Memory utilization</span>
                     <strong id="monitor-memory">--</strong>
-                    <progress id="monitor-memory-bar"
+                    <progress id="monitor-memory-bar" aria-label="Memory utilization"
                             max="100"></progress>
                     <small id="monitor-memory-detail">--</small>
                 </article>
@@ -544,7 +748,7 @@
         </section>
 
         <footer>
-            GeneWeaver · Computational Genomics Research Platform
+            GeneWeaver &middot; Computational Genomics Research Platform
         </footer>
 
     </main>

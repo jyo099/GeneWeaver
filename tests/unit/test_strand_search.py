@@ -29,11 +29,16 @@ def test_reverse_complement(sequence, expected):
 
 @pytest.mark.parametrize(
     "sequence",
-    ["AXGT", "ACGU", "1234", None],
+    ["AXGT", "ACGU", "1234"],
 )
 def test_invalid_reverse_complement(sequence):
     with pytest.raises(ValueError):
         reverse_complement(sequence)
+
+
+def test_reverse_complement_invalid_type():
+    with pytest.raises(TypeError, match="DNA sequence must be a string"):
+        reverse_complement(None)
 
 
 def test_reverse_complement_round_trip():
