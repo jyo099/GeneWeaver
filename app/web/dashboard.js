@@ -1592,3 +1592,80 @@ function downloadArchivePDF(selectedOnly = false) {
         "PDF download requested. Check browser Downloads."
     );
 }
+// --------------------------------------------------
+// Compute Backend Selection
+// --------------------------------------------------
+
+function initializeComputeBackendUI() {
+    const cpuOption = document.querySelector(
+        'select option[value="cpu"]'
+    );
+
+    const backendSelect = cpuOption?.closest("select");
+
+    const title = document.getElementById(
+        "compute-backend-title"
+    );
+
+    const description = document.getElementById(
+        "compute-backend-description"
+    );
+
+    const info = document.getElementById(
+        "compute-backend-info"
+    );
+
+    if (!backendSelect || !title || !description || !info) {
+        return;
+    }
+
+    function updateComputeBackend() {
+        const backend = backendSelect.value;
+
+        info.dataset.backend = backend;
+
+        switch (backend) {
+            case "gpu":
+                title.textContent = "GPU acceleration";
+
+                description.textContent =
+                    "Requires a compatible CUDA GPU and " +
+                    "GPU-enabled alignment engine.";
+
+                break;
+
+            case "cpu":
+                title.textContent = "CPU processing";
+
+                description.textContent =
+                    "Execute sequence comparison using " +
+                    "the standard CPU compute engine.";
+
+                break;
+
+            default:
+                title.textContent =
+                    "Automatic device selection";
+
+                description.textContent =
+                    "Select an available compute backend " +
+                    "based on system capabilities.";
+        }
+    }
+
+    backendSelect.addEventListener(
+        "change",
+        updateComputeBackend
+    );
+
+    updateComputeBackend();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeComputeBackendUI
+    );
+} else {
+    initializeComputeBackendUI();
+}

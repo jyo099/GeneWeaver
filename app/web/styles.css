@@ -649,3 +649,72 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+/* ==========================================
+   Compute Backend Intelligence
+========================================== */
+
+.compute-backend-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: rgba(45, 212, 191, 0.05);
+    border: 1px solid rgba(45, 212, 191, 0.18);
+    border-radius: 10px;
+    transition: all 0.25s ease;
+}
+
+.compute-indicator {
+    width: 10px;
+    height: 10px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #5eead4;
+    flex-shrink: 0;
+}
+
+.compute-backend-info strong {
+    display: block;
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.compute-backend-info p {
+    margin: 5px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* CPU mode */
+
+.compute-backend-info[data-backend="cpu"] {
+    background: rgba(59, 130, 246, 0.06);
+    border-color: rgba(59, 130, 246, 0.25);
+}
+
+.compute-backend-info[data-backend="cpu"]
+.compute-indicator {
+    background: #60a5fa;
+}
+
+/* GPU mode */
+
+.compute-backend-info[data-backend="gpu"] {
+    background: rgba(139, 92, 246, 0.06);
+    border-color: rgba(139, 92, 246, 0.25);
+}
+
+.compute-backend-info[data-backend="gpu"]
+.compute-indicator {
+    background: #a78bfa;
+}
+
+/* Automatic mode */
+
+.compute-backend-info[data-backend="auto"]
+.compute-indicator {
+    background: #5eead4;
+}
